@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOIR | Vegetarian Fine Dining</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-elevated: #111111;
+      --fg: #f5f0e8;
+      --fg-muted: #a09a8c;
+      --accent: #c9a962;
+      --accent-hover: #dfc07a;
+      --card: #161616;
+      --border: #2a2a2a;
+      --success: #4a9d6e;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    section { scroll-margin-top: 100px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Cormorant Garamond', serif; }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    .noise-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; pointer-events: none;
+    }
+    .orb-1 {
+      width: 600px; height: 600px; background: radial-gradient(circle, rgba(201, 169, 98, 0.3) 0%, transparent 70%);
+      top: -200px; right: -200px; animation: float 20s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 400px; height: 400px; background: radial-gradient(circle, rgba(201, 169, 98, 0.2) 0%, transparent 70%);
+      bottom: 20%; left: -100px; animation: float 25s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+    .animate-fade-up { animation: fadeUp 1s ease-out forwards; }
+    .animate-scale-in { animation: scaleIn 0.8s ease-out forwards; }
+
+    .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+    .stagger-2 { animation-delay: 0.2s; opacity: 0; }
+    .stagger-3 { animation-delay: 0.3s; opacity: 0; }
+    .stagger-4 { animation-delay: 0.4s; opacity: 0; }
+    .stagger-5 { animation-delay: 0.5s; opacity: 0; }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .menu-card {
+      background: var(--card); border: 1px solid var(--border); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .menu-card:hover {
+      transform: translateY(-4px); border-color: var(--accent);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 60px rgba(201, 169, 98, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #b8944f 100%); color: var(--bg);
+      font-weight: 600; transition: all 0.3s ease; position: relative; overflow: hidden;
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent) 100%);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary span { position: relative; z-index: 1; }
+
+    .btn-outline { border: 1px solid var(--accent); color: var(--accent); transition: all 0.3s ease; }
+    .btn-outline:hover { background: var(--accent); color: var(--bg); }
+
+    .category-tab { position: relative; color: var(--fg-muted); transition: color 0.3s ease; }
+    .category-tab::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1px;
+      background: var(--accent); transition: width 0.3s ease;
+    }
+    .category-tab:hover, .category-tab.active { color: var(--accent); }
+    .category-tab.active::after { width: 100%; }
+
+    .modal { opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+    .modal.active { opacity: 1; visibility: visible; }
+    .modal-content { transform: scale(0.95) translateY(20px); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    .modal.active .modal-content { transform: scale(1) translateY(0); }
+
+    .form-input { background: var(--bg); border: 1px solid var(--border); color: var(--fg); transition: all 0.3s ease; }
+    .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201, 169, 98, 0.1); }
+    .form-input::placeholder { color: var(--fg-muted); }
+
+    .whatsapp-btn { background: #25D366; transition: all 0.3s ease; }
+    .whatsapp-btn:hover { background: #20bd5a; transform: scale(1.02); }
+
+    .particle {
+      position: absolute; width: 2px; height: 2px; background: var(--accent); border-radius: 50%;
+      pointer-events: none; animation: particleFloat 15s linear infinite;
+    }
+    @keyframes particleFloat {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .price-tag {
+      background: linear-gradient(135deg, rgba(201, 169, 98, 0.2) 0%, rgba(201, 169, 98, 0.05) 100%);
+      border: 1px solid rgba(201, 169, 98, 0.3);
+    }
+
+    .nav-scrolled { background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+    .menu-item-line { width: 0; transition: width 0.4s ease; }
+    .menu-card:hover .menu-item-line { width: 100%; }
+    
+    .badge { background: rgba(201, 169, 98, 0.15); color: var(--accent); font-size: 0.65rem; letter-spacing: 0.1em; }
+    
+    .hero-image-container {
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M250 0C388.071 0 500 111.929 500 250C500 388.071 388.071 500 250 500C111.929 500 0 388.071 0 250C0 111.929 111.929 0 250 0Z' fill='black'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M250 0C388.071 0 500 111.929 500 250C500 388.071 388.071 500 250 500C111.929 500 0 388.071 0 250C0 111.929 111.929 0 250 0Z' fill='black'/%3E%3C/svg%3E");
+      -webkit-mask-size: contain; mask-size: contain;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cart-badge { animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  </style>
+</head>
+<body>
+  <div class="noise-overlay"></div>
+  <div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Navigation -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+      <div class="flex items-center justify-between">
+        <a href="#" class="font-display text-2xl md:text-3xl font-semibold tracking-wide text-[var(--fg)]">NOIR</a>
+        
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#menu" class="text-sm tracking-wider text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors">MENU</a>
+          <a href="#about" class="text-sm tracking-wider text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors">ABOUT</a>
+          <a href="#contact" class="text-sm tracking-wider text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors">CONTACT</a>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button onclick="openModal('cartModal')" class="relative p-2 text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors" aria-label="View cart">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+            <span id="cartCount" class="absolute -top-1 -right-1 w-4 h-4 bg-[var(--accent)] text-[var(--bg)] text-xs rounded-full flex items-center justify-center cart-badge hidden">0</span>
+          </button>
+          
+          <button onclick="openModal('registerModal')" class="btn-outline px-4 py-2 text-sm tracking-wider rounded hidden md:block">SIGN IN</button>
+          <button onclick="openModal('bookingModal')" class="btn-primary px-5 py-2 text-sm tracking-wider rounded hidden md:block"><span>BOOK TABLE</span></button>
+
+          <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-[var(--fg)]" aria-label="Toggle menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 bg-[var(--bg)] z-40 transform translate-x-full transition-transform duration-500 md:hidden">
+    <div class="flex flex-col items-center justify-center h-full gap-8">
+      <a href="#menu" onclick="smoothScrollTo('menu')" class="font-display text-3xl text-[var(--fg)] hover:text-[var(--accent)] transition-colors">Menu</a>
+      <a href="#about" onclick="smoothScrollTo('about')" class="font-display text-3xl text-[var(--fg)] hover:text-[var(--accent)] transition-colors">About</a>
+      <a href="#contact" onclick="smoothScrollTo('contact')" class="font-display text-3xl text-[var(--fg)] hover:text-[var(--accent)] transition-colors">Contact</a>
+      <button onclick="openModal('registerModal'); closeMobileMenu();" class="btn-outline px-8 py-3 text-lg tracking-wider rounded mt-4">Sign In</button>
+      <button onclick="openModal('bookingModal'); closeMobileMenu();" class="btn-primary px-8 py-3 text-lg tracking-wider rounded mt-2"><span>Book Table</span></button>
+    </div>
+    <button onclick="closeMobileMenu()" class="absolute top-6 right-6 p-2 text-[var(--fg)]" aria-label="Close menu">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="relative z-10">
+        <div class="animate-fade-up stagger-1">
+          <span class="inline-block text-[var(--accent)] text-sm tracking-[0.3em] mb-6">VEGETARIAN FINE DINING</span>
+        </div>
+        
+        <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-light leading-none mb-6 animate-fade-up stagger-2">
+          Pure<br><span class="font-semibold italic text-[var(--accent)]">Vegetarian</span>
+        </h1>
+        
+        <p class="text-[var(--fg-muted)] text-lg md:text-xl max-w-md mb-10 animate-fade-up stagger-3">
+          Experience gourmet vegetarian cuisine featuring signature burgers, refreshing beverages, and global flavors.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 animate-fade-up stagger-4">
+          <a href="#menu" class="btn-primary px-8 py-4 rounded text-center"><span>Explore Menu</span></a>
+          <button onclick="openModal('bookingModal')" class="btn-outline px-8 py-4 rounded">Reserve Your Table</button>
+        </div>
+
+        <div class="flex items-center gap-8 mt-12 animate-fade-up stagger-5">
+          <div><div class="font-display text-4xl font-semibold text-[var(--accent)]">Est.</div><div class="text-sm text-[var(--fg-muted)]">2024</div></div>
+          <div class="w-px h-12 bg-[var(--border)]"></div>
+          <div><div class="font-display text-4xl font-semibold text-[var(--accent)]">60+</div><div class="text-sm text-[var(--fg-muted)]">Signature Dishes</div></div>
+          <div class="w-px h-12 bg-[var(--border)]"></div>
+          <div><div class="font-display text-4xl font-semibold text-[var(--accent)]">100%</div><div class="text-sm text-[var(--fg-muted)]">Vegetarian</div></div>
+        </div>
+      </div>
+
+      <div class="relative animate-scale-in">
+        <div class="hero-image-container relative aspect-[4/5] max-w-lg mx-auto">
+          <!-- Replaced with Burger and Coke style image (Veg friendly) -->
+          <img src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=600&h=750&fit=crop" alt="Gourmet Vegetarian Burger and Beverage" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent"></div>
+        </div>
+        
+        <div class="absolute -left-4 bottom-20 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 shadow-2xl animate-fade-up stagger-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-[var(--accent)] flex items-center justify-center">
+              <svg class="w-6 h-6 text-[var(--bg)]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            </div>
+            <div><div class="text-sm font-semibold">100% Veg</div><div class="text-xs text-[var(--fg-muted)]">Certified Kitchen</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+      <svg class="w-6 h-6 text-[var(--fg-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+    </div>
+  </section>
+
+  <!-- Menu Section -->
+  <section id="menu" class="relative py-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <span class="inline-block text-[var(--accent)] text-sm tracking-[0.3em] mb-4">OUR OFFERINGS</span>
+        <h2 class="font-display text-4xl md:text-6xl font-light">The Menu</h2>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="flex flex-wrap justify-center gap-4 md:gap-6 lg:gap-10 mb-12 reveal">
+        <button onclick="filterMenu('all')" class="category-tab active text-sm tracking-wider pb-2" data-category="all">ALL</button>
+        <button onclick="filterMenu('starters')" class="category-tab text-sm tracking-wider pb-2" data-category="starters">STARTERS</button>
+        <button onclick="filterMenu('burgers')" class="category-tab text-sm tracking-wider pb-2" data-category="burgers">BURGERS</button>
+        <button onclick="filterMenu('mains')" class="category-tab text-sm tracking-wider pb-2" data-category="mains">MAIN COURSE</button>
+        <button onclick="filterMenu('indian')" class="category-tab text-sm tracking-wider pb-2" data-category="indian">INDIAN</button>
+        <button onclick="filterMenu('desserts')" class="category-tab text-sm tracking-wider pb-2" data-category="desserts">DESSERTS</button>
+        <button onclick="filterMenu('beverages')" class="category-tab text-sm tracking-wider pb-2" data-category="beverages">BEVERAGES</button>
+      </div>
+
+      <!-- Search -->
+      <div class="max-w-md mx-auto mb-12 reveal">
+        <div class="relative">
+          <input type="text" id="menuSearch" placeholder="Search dishes..." class="form-input w-full px-5 py-3 pl-12 rounded-lg" oninput="searchMenu(this.value)">
+          <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--fg-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+
+      <!-- Menu Grid -->
+      <div id="menuGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Load More -->
+      <div class="text-center mt-12 reveal">
+        <button onclick="loadMoreItems()" id="loadMoreBtn" class="btn-outline px-8 py-3 rounded">Load More Dishes</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="relative py-24 bg-[var(--bg-elevated)]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div class="reveal">
+          <span class="inline-block text-[var(--accent)] text-sm tracking-[0.3em] mb-4">OUR STORY</span>
+          <h2 class="font-display text-4xl md:text-5xl font-light mb-8">A New Era of<br><span class="italic text-[var(--accent)]">Vegetarian Dining</span></h2>
+          <p class="text-[var(--fg-muted)] text-lg mb-6">Established in 2024, NOIR was born from a passion to elevate vegetarian cuisine. We believe that plant-based dining can be sophisticated, flavorful, and luxurious.</p>
+          <p class="text-[var(--fg-muted)] mb-8">Our kitchen is a 100% vegetarian zone. We source fresh seasonal produce from local farms, transforming humble ingredients into extraordinary culinary masterpieces, from gourmet burgers to global cuisine.</p>
+          <div class="grid grid-cols-2 gap-8">
+            <div class="border-l-2 border-[var(--accent)] pl-4"><div class="font-display text-3xl font-semibold text-[var(--accent)]">Chef Arya</div><div class="text-sm text-[var(--fg-muted)]">Executive Chef</div></div>
+            <div class="border-l-2 border-[var(--accent)] pl-4"><div class="font-display text-3xl font-semibold text-[var(--accent)]">Farm Fresh</div><div class="text-sm text-[var(--fg-muted)]">Local Ingredients</div></div>
+          </div>
+        </div>
+        <div class="relative reveal">
+          <div class="grid grid-cols-2 gap-4">
+            <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=400&h=500&fit=crop" alt="Fresh ingredients" class="rounded-lg w-full h-64 object-cover">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=500&fit=crop" alt="Restaurant interior" class="rounded-lg w-full h-64 object-cover mt-8">
+            <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=400&h=500&fit=crop" alt="Gourmet dish" class="rounded-lg w-full h-64 object-cover">
+            <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400&h=500&fit=crop" alt="Vegetables" class="rounded-lg w-full h-64 object-cover mt-8">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="relative py-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid lg:grid-cols-2 gap-16">
+        <div class="reveal">
+          <span class="inline-block text-[var(--accent)] text-sm tracking-[0.3em] mb-4">GET IN TOUCH</span>
+          <h2 class="font-display text-4xl md:text-5xl font-light mb-8">Contact Us</h2>
+          
+          <div class="space-y-6">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <div><div class="font-semibold mb-1">Location</div><div class="text-[var(--fg-muted)]">123 Green Avenue<br>New Delhi, India</div></div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div><div class="font-semibold mb-1">Hours</div><div class="text-[var(--fg-muted)]">Tue - Sun: 12:00 PM - 11:00 PM<br>Monday: Closed</div></div>
+            </div>
+          </div>
+
+          <!-- WhatsApp CTA -->
+          <div class="mt-10 p-6 bg-[var(--card)] border border-[var(--border)] rounded-xl reveal">
+            <h3 class="font-display text-2xl mb-3">Quick Booking via WhatsApp</h3>
+            <p class="text-[var(--fg-muted)] text-sm mb-4">Get instant confirmation for your reservation</p>
+            <button onclick="openModal('bookingModal')" class="whatsapp-btn w-full py-4 rounded-lg text-white font-semibold flex items-center justify-center gap-3">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Book via WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="reveal">
+          <form onsubmit="handleContactForm(event)" class="space-y-6">
+            <div><label class="block text-sm mb-2">Name</label><input type="text" required class="form-input w-full px-5 py-3 rounded-lg" placeholder="Your name"></div>
+            <div><label class="block text-sm mb-2">Email</label><input type="email" required class="form-input w-full px-5 py-3 rounded-lg" placeholder="your@email.com"></div>
+            <div><label class="block text-sm mb-2">Phone</label><input type="tel" class="form-input w-full px-5 py-3 rounded-lg" placeholder="+91 00000 00000"></div>
+            <div><label class="block text-sm mb-2">Message</label><textarea rows="4" required class="form-input w-full px-5 py-3 rounded-lg resize-none" placeholder="How can we help you?"></textarea></div>
+            <button type="submit" class="btn-primary w-full py-4 rounded-lg"><span>Send Message</span></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-[var(--border)] py-12">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="font-display text-3xl font-semibold">NOIR</div>
+        <div class="text-sm text-[var(--fg-muted)]">2024 NOIR. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <!-- Register Modal -->
+  <div id="registerModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('registerModal')"></div>
+    <div class="modal-content relative bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 w-full max-w-md">
+      <button onclick="closeModal('registerModal')" class="absolute top-4 right-4 text-[var(--fg-muted)] hover:text-[var(--fg)]" aria-label="Close"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      <div id="registerForm">
+        <h3 class="font-display text-3xl mb-2">Welcome Back</h3>
+        <p class="text-[var(--fg-muted)] mb-8">Sign in to manage your reservations</p>
+        <form onsubmit="handleRegister(event)" class="space-y-5">
+          <div><label class="block text-sm mb-2">Email</label><input type="email" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="your@email.com"></div>
+          <div><label class="block text-sm mb-2">Password</label><input type="password" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="Enter your password"></div>
+          <button type="submit" class="btn-primary w-full py-4 rounded-lg"><span>Sign In</span></button>
+        </form>
+        <div class="mt-6 text-center"><span class="text-[var(--fg-muted)]">Don't have an account?</span><button onclick="toggleAuthForm()" class="text-[var(--accent)] hover:underline ml-1">Create one</button></div>
+      </div>
+      <div id="signupForm" class="hidden">
+        <h3 class="font-display text-3xl mb-2">Create Account</h3>
+        <p class="text-[var(--fg-muted)] mb-8">Join NOIR for exclusive benefits</p>
+        <form onsubmit="handleSignup(event)" class="space-y-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-sm mb-2">First Name</label><input type="text" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="John"></div>
+            <div><label class="block text-sm mb-2">Last Name</label><input type="text" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="Doe"></div>
+          </div>
+          <div><label class="block text-sm mb-2">Email</label><input type="email" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="your@email.com"></div>
+          <div><label class="block text-sm mb-2">Phone</label><input type="tel" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="+91 00000 00000"></div>
+          <div><label class="block text-sm mb-2">Password</label><input type="password" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="Create a password"></div>
+          <button type="submit" class="btn-primary w-full py-4 rounded-lg"><span>Create Account</span></button>
+        </form>
+        <div class="mt-6 text-center"><span class="text-[var(--fg-muted)]">Already have an account?</span><button onclick="toggleAuthForm()" class="text-[var(--accent)] hover:underline ml-1">Sign in</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('bookingModal')"></div>
+    <div class="modal-content relative bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('bookingModal')" class="absolute top-4 right-4 text-[var(--fg-muted)] hover:text-[var(--fg)]" aria-label="Close"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      <h3 class="font-display text-3xl mb-2">Reserve Your Table</h3>
+      <p class="text-[var(--fg-muted)] mb-8">Book instantly via WhatsApp</p>
+      <form onsubmit="handleBooking(event)" class="space-y-5">
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm mb-2">Date</label><input type="date" required class="form-input w-full px-4 py-3 rounded-lg"></div>
+          <div><label class="block text-sm mb-2">Time</label><select required class="form-input w-full px-4 py-3 rounded-lg"><option value="">Select time</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>7:00 PM</option><option>8:00 PM</option><option>9:00 PM</option></select></div>
+        </div>
+        <div><label class="block text-sm mb-2">Number of Guests</label><select required class="form-input w-full px-4 py-3 rounded-lg"><option value="">Select guests</option><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4 Guests</option><option>5 Guests</option><option>6+ Guests</option></select></div>
+        <div><label class="block text-sm mb-2">Name</label><input type="text" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="Your full name"></div>
+        <div><label class="block text-sm mb-2">Phone (WhatsApp)</label><input type="tel" required class="form-input w-full px-4 py-3 rounded-lg" placeholder="+91 00000 00000"></div>
+        <div><label class="block text-sm mb-2">Special Requests</label><textarea rows="3" class="form-input w-full px-4 py-3 rounded-lg resize-none" placeholder="Allergies, special occasions..."></textarea></div>
+        <button type="submit" class="whatsapp-btn w-full py-4 rounded-lg text-white font-semibold flex items-center justify-center gap-3">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Book via WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('cartModal')"></div>
+    <div class="modal-content relative bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('cartModal')" class="absolute top-4 right-4 text-[var(--fg-muted)] hover:text-[var(--fg)]" aria-label="Close"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      <h3 class="font-display text-3xl mb-2">Your Order</h3>
+      <p class="text-[var(--fg-muted)] mb-8">Review your selections</p>
+      <div id="cartItems" class="space-y-4 mb-6"></div>
+      <div id="emptyCart" class="text-center py-12 text-[var(--fg-muted)]">
+        <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <p>Your cart is empty</p>
+        <button onclick="closeModal('cartModal')" class="text-[var(--accent)] hover:underline mt-2">Browse menu</button>
+      </div>
+      <div id="cartFooter" class="hidden border-t border-[var(--border)] pt-6">
+        <div class="flex justify-between items-center mb-6"><span class="text-lg">Total</span><span id="cartTotal" class="font-display text-2xl text-[var(--accent)]">₹0</span></div>
+        <button onclick="checkoutViaWhatsApp()" class="whatsapp-btn w-full py-4 rounded-lg text-white font-semibold flex items-center justify-center gap-3">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Order via WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-8 right-8 bg-[var(--success)] text-white px-6 py-4 rounded-lg shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <div class="flex items-center gap-3"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span id="toastMessage">Success!</span></div>
+  </div>
+
+  <script>
+    // Menu Data - 50+ Items - ALL VEGETARIAN
+    const menuItems = [
+      // Starters
+      { id: 1, name: "Truffle Burrata", description: "Creamy burrata, black truffle, aged balsamic, micro greens", price: 595, category: "starters", badge: "Chef's Pick" },
+      { id: 2, name: "Crispy Lotus Root", description: "Thinly sliced lotus root, spicy aioli, toasted sesame", price: 395, category: "starters" },
+      { id: 3, name: "Wild Mushroom Arancini", description: "Crispy risotto balls, truffle mayo, parmesan crisp", price: 445, category: "starters", badge: "Popular" },
+      { id: 4, name: "Tofu Satay", description: "Grilled tofu skewers, peanut sauce, cucumber relish", price: 375, category: "starters" },
+      { id: 5, name: "Caprese Stack", description: "Heirloom tomatoes, fresh mozzarella, basil pesto", price: 425, category: "starters" },
+      { id: 6, name: "Spinach Artichoke Dip", description: "Creamy spinach dip, artichoke hearts, crusty bread", price: 355, category: "starters" },
+      { id: 7, name: "Crispy Cauliflower", description: "Gobi 65 style, tempered yogurt, curry leaves", price: 345, category: "starters" },
+      { id: 8, name: "Avocado Toast", description: "Sourdough, smashed avocado, cherry tomatoes, micro herbs", price: 325, category: "starters" },
+
+      // Burgers (New Highlight)
+      { id: 70, name: "Classic Veggie Burger", description: "House-made vegetable patty, cheddar, lettuce, tomato, special sauce", price: 345, category: "burgers", badge: "Bestseller" },
+      { id: 71, name: "Spicy Paneer Burger", description: "Crispy paneer fillet, spicy mayo, jalapeños, onion rings", price: 395, category: "burgers" },
+      { id: 72, name: "Mushroom Swiss Burger", description: "Portobello mushroom, swiss cheese, caramelized onions, garlic aioli", price: 425, category: "burgers" },
+      { id: 73, name: "Double Decker", description: "Two patties, double cheese, pickles, house burger sauce", price: 495, category: "burgers", badge: "Hearty" },
+      { id: 74, name: "BBQ Jackfruit Burger", description: "Smoked jackfruit, coleslaw, BBQ sauce, vegan mayo", price: 445, category: "burgers", badge: "Vegan" },
+      { id: 75, name: "Cheese Burst Burger", description: "Patty stuffed with molten cheese, chipotle sauce", price: 465, category: "burgers" },
+
+      // Main Course
+      { id: 24, name: "Vegetable Wellington", description: "Puff pastry wrapped vegetables, mushroom duxelles, red wine jus", price: 695, category: "mains", badge: "Chef's Special" },
+      { id: 25, name: "Grilled Halloumi Steak", description: "Seared halloumi, roasted vegetables, chimichurri", price: 595, category: "mains" },
+      { id: 26, name: "Stuffed Portobello", description: "Portobello mushroom, quinoa stuffing, balsamic glaze", price: 545, category: "mains" },
+      { id: 27, name: "Tofu Steak", description: "Charred tofu steak, asian greens, ginger soy reduction", price: 495, category: "mains" },
+      { id: 28, name: "Eggplant Parmesan", description: "Layered eggplant, marinara, vegan mozzarella, basil", price: 525, category: "mains" },
+      { id: 29, name: "Jackfruit Carnitas", description: "Spiced jackfruit, black beans, tortillas, salsa verde", price: 495, category: "mains", badge: "Vegan" },
+      { id: 30, name: "Vegetable Napoleon", description: "Layered vegetables, potato puree, tomato coulis", price: 545, category: "mains" },
+
+      // Indian
+      { id: 61, name: "Paneer Tikka", description: "Tandoori spiced cottage cheese, mint chutney, onion rings", price: 445, category: "indian", badge: "Bestseller" },
+      { id: 62, name: "Vegetable Biryani", description: "Aromatic basmati rice, mixed vegetables, raita", price: 395, category: "indian" },
+      { id: 63, name: "Dal Makhani", description: "Slow-cooked black lentils, cream, butter, naan", price: 365, category: "indian", badge: "Signature" },
+      { id: 64, name: "Malai Kofta", description: "Paneer dumplings in rich tomato cream gravy", price: 425, category: "indian" },
+      { id: 65, name: "Palak Paneer", description: "Cottage cheese cubes in spiced spinach gravy", price: 385, category: "indian" },
+      { id: 66, name: "Chole Bhature", description: "Spiced chickpea curry, fluffy fried bread", price: 325, category: "indian" },
+      { id: 67, name: "Mushroom Matar", description: "Button mushrooms, green peas, tomato onion gravy", price: 365, category: "indian" },
+      { id: 68, name: "Stuffed Paratha", description: "Whole wheat bread stuffed with spiced potatoes", price: 195, category: "indian" },
+
+      // Desserts
+      { id: 43, name: "Chocolate Avocado Mousse", description: "Rich dark chocolate, avocado base, cocoa nibs", price: 345, category: "desserts", badge: "Vegan" },
+      { id: 44, name: "Creme Brulee", description: "Vanilla bean custard, caramelized sugar, berries", price: 325, category: "desserts" },
+      { id: 45, name: "Tiramisu", description: "Espresso soaked ladyfingers, mascarpone, cocoa", price: 345, category: "desserts" },
+      { id: 46, name: "Mango Sticky Rice", description: "Glutinous rice, fresh mango, coconut cream", price: 315, category: "desserts" },
+      { id: 47, name: "Panna Cotta", description: "Madagascar vanilla, passion fruit coulis", price: 295, category: "desserts" },
+      { id: 48, name: "Gulab Jamun", description: "Classic indian sweet, rose cardamom syrup", price: 225, category: "desserts" },
+      { id: 49, name: "Rasmalai", description: "Soft paneer dumplings, saffron milk, pistachios", price: 275, category: "desserts" },
+      { id: 50, name: "Fruit Sorbet Trio", description: "Three seasonal fruit sorbets, mint", price: 295, category: "desserts" },
+
+      // Beverages (Coke etc included)
+      { id: 51, name: "Classic Coke", description: "Chilled Coca-Cola served with lime", price: 95, category: "beverages" },
+      { id: 52, name: "Fresh Lime Soda", description: "Sparkling water, fresh lime, choice of sweet/salted", price: 145, category: "beverages" },
+      { id: 53, name: "Mango Lassi", description: "Fresh mango, yogurt, cardamom", price: 195, category: "beverages" },
+      { id: 54, name: "Masala Chai", description: "House blend spiced tea, milk", price: 125, category: "beverages" },
+      { id: 55, name: "Green Detox Smoothie", description: "Spinach, banana, apple, ginger", price: 245, category: "beverages" },
+      { id: 56, name: "Cold Brew Coffee", description: "24-hour steeped coffee, smooth and bold", price: 195, category: "beverages" },
+      { id: 57, name: "Artisan Coffee", description: "Single origin, multiple preparations", price: 165, category: "beverages" },
+      { id: 58, name: "Premium Tea Service", description: "Loose leaf selection, honey, milk", price: 175, category: "beverages" },
+      { id: 59, name: "Mocktail Trio", description: "Three craft alcohol-free cocktails", price: 345, category: "beverages" },
+      { id: 60, name: "Sparkling Water", description: "San Pellegrino, lime", price: 145, category: "beverages" }
+    ];
+
+    // State
+    let cart = [];
+    let displayedItems = 12;
+    let currentCategory = 'all';
+    let searchQuery = '';
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      createParticles();
+      renderMenu();
+      setupScrollAnimations();
+      setupNavScroll();
+    });
+
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 15 + 's';
+        particle.style.opacity = Math.random() * 0.5 + 0.2;
+        container.appendChild(particle);
+      }
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('menuGrid');
+      let filteredItems = menuItems;
+      if (currentCategory !== 'all') filteredItems = menuItems.filter(item => item.category === currentCategory);
+      if (searchQuery) {
+        filteredItems = filteredItems.filter(item => 
+          item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.description.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+      }
+      const itemsToShow = filteredItems.slice(0, displayedItems);
+      grid.innerHTML = itemsToShow.map((item, index) => `
+        <div class="menu-card rounded-xl p-6 reveal" style="transition-delay: ${index % 3 * 0.1}s">
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="font-display text-xl font-semibold">${item.name}</h3>
+            ${item.badge ? `<span class="badge px-2 py-1 rounded uppercase">${item.badge}</span>` : ''}
+          </div>
+          <p class="text-[var(--fg-muted)] text-sm mb-4 leading-relaxed">${item.description}</p>
+          <div class="flex items-center justify-between">
+            <span class="price-tag px-3 py-1 rounded-full text-[var(--accent)] font-semibold">₹${item.price}</span>
+            <button onclick="addToCart(${item.id})" class="text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors flex items-center gap-2 text-sm" aria-label="Add ${item.name} to cart">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
+              Add
+            </button>
+          </div>
+          <div class="menu-item-line h-px bg-[var(--accent)] mt-4 opacity-30"></div>
+        </div>
+      `).join('');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      loadMoreBtn.style.display = displayedItems >= filteredItems.length ? 'none' : 'inline-block';
+      setTimeout(() => { document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')); }, 100);
+    }
+
+    function filterMenu(category) {
+      currentCategory = category;
+      displayedItems = 12;
+      document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.classList.remove('active');
+        if (tab.dataset.category === category) tab.classList.add('active');
+      });
+      renderMenu();
+    }
+
+    function searchMenu(query) { searchQuery = query; renderMenu(); }
+    function loadMoreItems() { displayedItems += 6; renderMenu(); }
+
+    function addToCart(itemId) {
+      const item = menuItems.find(i => i.id === itemId);
+      const existingItem = cart.find(i => i.id === itemId);
+      if (existingItem) existingItem.quantity += 1;
+      else cart.push({ ...item, quantity: 1 });
+      updateCartUI();
+      showToast(`${item.name} added to order`);
+    }
+
+    function updateCartQuantity(itemId, change) {
+      const item = cart.find(i => i.id === itemId);
+      if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) cart = cart.filter(i => i.id !== itemId);
+        updateCartUI();
+      }
+    }
+
+    function updateCartUI() {
+      const cartCount = document.getElementById('cartCount');
+      const cartItems = document.getElementById('cartItems');
+      const emptyCart = document.getElementById('emptyCart');
+      const cartFooter = document.getElementById('cartFooter');
+      const cartTotal = document.getElementById('cartTotal');
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      if (totalItems > 0) {
+        cartCount.textContent = totalItems;
+        cartCount.classList.remove('hidden');
+        emptyCart.classList.add('hidden');
+        cartFooter.classList.remove('hidden');
+        cartItems.innerHTML = cart.map(item => `
+          <div class="flex items-center gap-4 bg-[var(--bg)] p-4 rounded-lg">
+            <div class="flex-1"><h4 class="font-semibold">${item.name}</h4><p class="text-sm text-[var(--fg-muted)]">₹${item.price}</p></div>
+            <div class="flex items-center gap-3">
+              <button onclick="updateCartQuantity(${item.id}, -1)" class="w-8 h-8 rounded border border-[var(--border)] flex items-center justify-center hover:border-[var(--accent)] transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg></button>
+              <span class="w-6 text-center">${item.quantity}</span>
+              <button onclick="updateCartQuantity(${item.id}, 1)" class="w-8 h-8 rounded border border-[var(--border)] flex items-center justify-center hover:border-[var(--accent)] transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></button>
+            </div>
+          </div>
+        `).join('');
+        cartTotal.textContent = `₹${totalPrice}`;
+      } else {
+        cartCount.classList.add('hidden');
+        emptyCart.classList.remove('hidden');
+        cartFooter.classList.add('hidden');
+        cartItems.innerHTML = '';
+      }
+    }
+
+    function checkoutViaWhatsApp() {
+      if (cart.length === 0) return;
+      const orderText = cart.map(item => `• ${item.name} x${item.quantity} - ₹${item.price * item.quantity}`).join('\n');
+      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const message = `Hello NOIR! I'd like to place an order:\n\n${orderText}\n\n*Total: ₹${total}*\n\nPlease confirm availability.`;
+      const whatsappUrl = `https://wa.me/919313519783?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+    }
+
+    function openModal(modalId) { document.getElementById(modalId).classList.add('active'); document.body.style.overflow = 'hidden'; }
+    function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); document.body.style.overflow = ''; }
+    function toggleAuthForm() { document.getElementById('registerForm').classList.toggle('hidden'); document.getElementById('signupForm').classList.toggle('hidden'); }
+    function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('translate-x-full'); }
+    function closeMobileMenu() { document.getElementById('mobileMenu').classList.add('translate-x-full'); }
+
+    function smoothScrollTo(id) {
+      closeMobileMenu();
+      setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) element.scrollIntoView({ behavior: 'smooth' });
+      }, 300);
+    }
+
+    function handleRegister(e) { e.preventDefault(); showToast('Welcome back! You are now signed in.'); closeModal('registerModal'); }
+    function handleSignup(e) { e.preventDefault(); showToast('Account created successfully! Welcome to NOIR.'); closeModal('registerModal'); }
+    
+    function handleBooking(e) {
+      e.preventDefault();
+      const form = e.target;
+      const date = form.querySelector('input[type="date"]').value;
+      const time = form.querySelector('select').value;
+      const guests = form.querySelectorAll('select')[1].value;
+      const name = form.querySelector('input[type="text"]').value;
+      const phone = form.querySelector('input[type="tel"]').value;
+      const requests = form.querySelector('textarea').value;
+      const message = `Hello NOIR! I'd like to make a reservation:\n\n*Date:* ${date}\n*Time:* ${time}\n*Guests:* ${guests}\n*Name:* ${name}\n*Phone:* ${phone}\n\n*Special Requests:* ${requests || 'None'}\n\nPlease confirm my reservation.`;
+      const whatsappUrl = `https://wa.me/919313519783?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+      closeModal('bookingModal');
+    }
+
+    function handleContactForm(e) { e.preventDefault(); showToast('Message sent! We will respond within 24 hours.'); e.target.reset(); }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      toastMessage.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
+    }
+
+    function setupScrollAnimations() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    function setupNavScroll() {
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 50) navbar.classList.add('nav-scrolled');
+        else navbar.classList.remove('nav-scrolled');
+      });
+    }
+  </script>
+</body>
+</html>
